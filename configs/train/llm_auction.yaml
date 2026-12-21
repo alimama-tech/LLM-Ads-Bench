@@ -1,0 +1,54 @@
+# Paper IRPO training configuration for LLM-Auction.
+# Consumed by scripts/train.sh llm_auction (ad_bench.training.launcher).
+
+data:
+  input_path: data/train.jsonl
+  work_dir: outputs/llm_auction/train/paper
+  emb_cache: null                # null -> <work_dir>/emb_cache.pkl
+
+models:
+  base_model: models/Qwen3-4B-Instruct-2507
+  user_model: models/user_llm_sft_dpo
+  embedding_model: models/Qwen3-Embedding-0.6B
+
+loop:
+  epochs: 6
+  seed: 1                        # base seed; per-epoch & per-stage seeds derived via SHA-256
+  sim_num_responses: 5
+  dpo_num_responses: 5
+  backend: vllm
+  max_prompt_len: 6144
+  filter_compliant: true         # only score format-compliant Ad-LLM responses with User-LLM
+
+# Reward hyperparameters (Eq. 14)
+reward:
+  delta_threshold: 10.0
+  lambda_coef: 1.0
+  ad_count_penalty: 10.0
+  format_error_penalty: 500.0
+
+# DPO + LoRA optimization schedule
+dpo:
+  beta: 0.1
+  rpo_alpha: 1.0
+  grad_accum_epoch0: 4           # effective batch = 1 x 4 x 16 = 64 on epoch 0
+  grad_accum: 8                  # effective batch = 1 x 8 x 16 = 128 on epoch >= 1
+  lr_early: 1.0e-4               # learning rate for epochs < lr_switch_epoch
+  lr_late: 5.0e-5                # learning rate for epochs >= lr_switch_epoch
+  lr_switch_epoch: 3
+  max_attempts: 4                # retries per DDP stage on transient collective stalls
+  lora_rank: 16
+  lora_alpha: 32
+
+# pCTR reward model (full-data training on accumulated simulated rows)
+pctr:
+  batch_size: 512
+  dense_lr: 1.0e-3
+  sparse_lr: 1.0e-3
+  train_epochs: 1
+  id_dropout: 0.1
+
+runtime:
+  gpu_wait_seconds: 120.0
+  gpu_mem_threshold_mb: 2000
+  retry_sleep_seconds: 10.0

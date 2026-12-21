@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# LLM-Auction IRPO training extras.
+#
+# These packages are ONLY needed to run local vLLM serving or the IRPO training
+# pipeline under ad_bench/training/llm_auction/ (scripts/train_llm_auction.sh).
+# The benchmark evaluation client and pure-Python training utilities (reward /
+# pairing / prompts / config / IO) import heavy dependencies lazily.
+#
+# Install into a GPU environment:
+#     pip install -e ".[train]"
+# or:
+#     pip install -r requirements.txt -r requirements-training.txt
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Core training stack
+torch>=2.1.0
+transformers>=4.44.0
+trl>=0.12.0,<0.13.0        # DPOTrainer (minor-pinned for consistent pre-rendered prompt handling)
+peft>=0.11.0               # LoRA adapters
+datasets>=2.19.0           # DPO pairs -> Dataset for DPOTrainer
+accelerate>=0.30.0
+
+# pCTR reward model text encoder (frozen Qwen3-Embedding-0.6B)
+sentence-transformers>=3.0.0
+
+# Fast policy sampling for Phase-1 simulation ("vllm" backend).
+# Optional: the "openai" backend reuses ad_bench.llm_client instead.
+vllm>=0.5.0

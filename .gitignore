@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.local
+
+# Logs, temporary files, and generated outputs
+logs/
+*.log
+*.tmp
+*.temp
+*~
+*.pid
+benchmark_report.md
+leaderboard.json
+results/
+reports/
+outputs/
+figures/
+knowledge/
+temp/
+*.ipynb
+
+# Dataset splits (distributed separately on Hugging Face); keep the empty data/ dir
+data/*
+!data/.gitkeep
+
+# Model weights (distributed separately on Hugging Face); keep the empty models/ dir
+models/*
+!models/.gitkeep
+irpo_runs*/
+
+# Local tests and editor / agent configs
+tests/
+.agents/
+.claude/
+skills-lock.json

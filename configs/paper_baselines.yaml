@@ -1,0 +1,67 @@
+# Paper baseline evaluation configuration for LLM-Ads Bench.
+# All evaluation, User-LLM, and per-mechanism hyperparameters are centralized here.
+
+eval:
+  efficiency_dataset: data/test_efficiency.jsonl
+  property_dataset: data/test_property.jsonl
+  eval_mode: both              # efficiency | property | both
+  max_eval_samples: null       # null = evaluate full efficiency test split (10,611 queries)
+  max_workers: 5               # concurrent OpenAI-compatible API workers
+  n4: 20                       # compliant runs required per perturbed bid
+  n4_generate: 30              # maximum attempts per perturbed bid (outer wave-retry budget)
+  max_format_retries: 0        # inner format retries per single property auction (0 = outer wave only)
+  seed: 1                      # base seed; per-repeat & per-request seeds derived via SHA-256
+  save_results: true           # save per-sample responses, feedback, and intermediates
+  output_root: results/paper_baselines
+  report_dir: reports/paper_baselines
+
+user_llm:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20                    # set null to omit top_k from extra_body for hosted APIs
+  max_tokens: 4096
+  max_attempts: 3
+
+mechanisms:
+  pretrained_llm:
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    max_tokens: 4096
+
+  llm_auction:
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    max_tokens: 4096
+    train_root: outputs/llm_auction/train/paper
+    checkpoint: null           # explicit LoRA adapter path; null resolves via train_root + epoch
+    epoch: latest              # numeric epoch (e.g. 5) or "latest"
+
+  rag_auction:
+    k: 3
+    reserve_price: 0.0
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    max_tokens: 4096
+
+  mosaic:
+    M: 20
+    tau: 750.0                 # = 50 (prior mean bid) x 30 ads / 2 (official MOSAIC App. D.6)
+    length_normalize: false    # raw sequence-level log-prob sum (official MOSAIC source)
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    max_tokens: 4096
+    softmax_temp: 1.0
+    tokenizer_path: models/Qwen3-4B-Instruct-2507
+    api_workers: 1
+
+# Mechanisms and repeat count used for one-click paper baseline reproduction.
+run_mechanisms:
+  - pretrained_llm
+  - llm_auction
+  - rag_auction
+  - mosaic
+repeats: 3
